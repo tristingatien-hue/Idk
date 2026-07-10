@@ -22,7 +22,7 @@ async function main() {
   console.log('Stage 1: skeleton (db, config, secrets, rpc)');
   const db = require('../src/main/db').get();
   ok('database opens and migrates', db.pragma('user_version', { simple: true }) >= 1);
-  ok('channels seeded', db.prepare('SELECT COUNT(*) c FROM channels').get().c === 4);
+  ok('channels seeded', db.prepare('SELECT COUNT(*) c FROM channels').get().c === 5);
 
   const config = require('../src/main/config');
   const cfg = config.load();
@@ -48,9 +48,9 @@ async function main() {
 
   console.log('\nStage 2: channel adapters');
   const adapters = require('../src/main/adapters');
-  ok('four adapters registered', adapters.all().length === 4);
+  ok('five adapters registered', adapters.all().length === 5);
   const channels = await rpc.dispatch('channels.list', {});
-  ok('channels.list returns health for all', channels.result.length === 4 && channels.result.every(c => c.status));
+  ok('channels.list returns health for all', channels.result.length === 5 && channels.result.every(c => c.status));
   const fb = adapters.get('facebook');
   ok('facebook adapter is manual kind', fb.kind === 'manual' && (await fb.getStatus()).status === 'manual');
   const fbPub = await fb.publishListing({}, { title: 'Oak Bowl', price: '$45.00', description: 'Hand-turned oak bowl.', tags: '#handmade' });
@@ -67,6 +67,29 @@ async function main() {
   ok('ebay client secret stored encrypted', secrets.has('ebay.client_secret')
     && !Buffer.from(db.prepare(`SELECT value FROM secrets WHERE key='ebay.client_secret'`).get().value).toString('utf8').includes('shh-cert-id'));
   ok('ebay publish checklist reports missing setup', adapters.get('ebay').publishChecklist().length === 5);
+
+  const odoo = adapters.get('odoo');
+  const odooTest = require('../src/main/adapters/odoo')._test;
+  ok('odoo adapter is a full api channel', odoo.kind === 'api' && odoo.capabilities.connect && odoo.capabilities.orders
+    && odoo.capabilities.messages && odoo.capabilities.reply && odoo.capabilities.publish);
+  ok('odoo starts not connected with guidance', (await odoo.getStatus()).status === 'not_connected');
+  const odooBegin = await odoo.beginConnect();
+  ok('odoo connect asks for url/db/login/apiKey (key marked secret)', odooBegin.fields.length === 4
+    && odooBegin.fields.find(f => f.key === 'apiKey').secret === true);
+  let odooErr = '';
+  await odoo.completeConnect({ url: 'https://x.odoo.com', db: '', username: '', apiKey: '' }).catch(e => { odooErr = e.message; });
+  ok('odoo connect validates fields before any network call', /all four fields/i.test(odooErr));
+  ok('odoo normalizes bare hostnames to https urls', odooTest.normalizeUrl('mycompany.odoo.com/') === 'https://mycompany.odoo.com');
+  ok('odoo html chatter becomes plain text', odooTest.htmlToText('<p>Hi <b>there</b></p><br><p>Ships Monday &amp; tracked</p>')
+    === 'Hi there\n\nShips Monday & tracked');
+  const mapped = odooTest.mapOrder(
+    { id: 7, name: 'S00042', partner_id: [5, 'Jane Doe'], amount_total: 65.5, currency_id: [1, 'USD'],
+      date_order: '2026-07-06 12:00:00', commitment_date: '2026-07-12 00:00:00', state: 'sale' },
+    [{ name: 'Walnut cutting board', product_uom_qty: 2 }]
+  );
+  ok('odoo sale.order maps to the normalized order shape', mapped.externalId === '7' && mapped.buyer === 'Jane Doe'
+    && mapped.itemSummary === 'Walnut cutting board' && mapped.quantity === 2 && mapped.totalCents === 6550
+    && mapped.currency === 'USD' && mapped.orderDate === '2026-07-06T12:00:00.000Z' && mapped.shipBy === '2026-07-12T00:00:00.000Z');
 
   console.log('\nStage 3: unified inbox + orders + sync');
   const inbox = require('../src/main/core/inbox');
@@ -131,6 +154,8 @@ async function main() {
   ok('ebay render enforces 80-char title info', ebayR.fields.title.limit === 80 && typeof ebayR.fields.title.over === 'boolean');
   const fbR = (await rpc.dispatch('listings.render', { productId: prod.id, channelId: 'facebook' })).result;
   ok('facebook render includes hashtags + price', fbR.fields.tags.value.includes('#walnut') && fbR.fields.price.value === '$65.00');
+  const odooR = (await rpc.dispatch('listings.render', { productId: prod.id, channelId: 'odoo' })).result;
+  ok('odoo render fills variables', odooR.fields.title.value.includes('Walnut Serving Board') && odooR.fields.description.value.includes('black walnut'));
 
   const tpl = (await rpc.dispatch('templates.get', { channelId: 'facebook' })).result;
   tpl.fields.title.template = 'CUSTOM {{title}}';
@@ -139,11 +164,13 @@ async function main() {
   ok('templates are editable + persist', fbR2.fields.title.value === 'CUSTOM Walnut Serving Board');
   await rpc.dispatch('templates.reset', { channelId: 'facebook' });
 
-  const pub = (await rpc.dispatch('listings.publish', { productId: prod.id, channelIds: ['facebook', 'amazon'] })).result;
+  const pub = (await rpc.dispatch('listings.publish', { productId: prod.id, channelIds: ['facebook', 'amazon', 'odoo'] })).result;
   const fbPubRes = pub.find(r => r.channelId === 'facebook');
   const amzPubRes = pub.find(r => r.channelId === 'amazon');
+  const odooPubRes = pub.find(r => r.channelId === 'odoo');
   ok('facebook publish exports formatted listing', fbPubRes.exported.includes('Walnut Serving Board') && fbPubRes.exported.includes('#handmade'));
   ok('unconnected channel fails cleanly, not silently', /doesn't support publishing/.test(amzPubRes.error));
+  ok('odoo publish without connection fails cleanly', /not connected to odoo/i.test(odooPubRes.error));
   ok('listing published event fired', seen.some(s => s.evt === 'listing.published'));
   const hist = (await rpc.dispatch('listings.forProduct', { productId: prod.id })).result;
   ok('listing history recorded', hist.some(l => l.status === 'exported') && hist.some(l => l.status === 'error'));

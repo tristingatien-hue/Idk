@@ -113,7 +113,16 @@ const DEFAULTS = {
       note: 'Manual-assist only. Facebook Marketplace has no official listing API for individual sellers; automation risks account bans, so this app formats content for you to copy/paste.'
     },
     amazon: { env: 'production' },
-    walmart: { env: 'production' }
+    walmart: { env: 'production' },
+    odoo: {
+      // Your own Odoo shop/ERP (Odoo Online or self-hosted, v14+).
+      // Fill via Channels → Odoo → Connect (see docs/SETUP-ODOO.md).
+      // The API key itself lives in the encrypted secret store, never here.
+      url: '',
+      db: '',
+      username: '',
+      uid: 0
+    }
   }
 };
 

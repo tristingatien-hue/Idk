@@ -58,6 +58,21 @@ Ships carefully packed. Message me with any questions — I'm happy to help.`
       description: { template: '{{description}}\n\nMaterials: {{materials}}. Dimensions: {{dimensions}}. Handmade.' }
     }
   },
+  odoo: {
+    label: 'Odoo',
+    notes: 'Publishes into your own Odoo catalog (and the website shop if eCommerce is installed). No hard character limits; the description is the "Sales Description" customers see on quotes and the shop page.',
+    fields: {
+      title: { template: '{{title}} — Handmade {{materials}}', maxLen: 120 },
+      description: {
+        template:
+`{{description}}
+
+Materials: {{materials}}
+Dimensions: {{dimensions}}
+Handmade in my workshop — grain and color vary slightly from piece to piece.`
+      }
+    }
+  },
   facebook: {
     label: 'Facebook Marketplace',
     notes: 'Casual and local. Title ≤ 99 chars. Hashtags help local search. This channel is copy/paste — the app formats, you post.',

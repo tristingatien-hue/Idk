@@ -27,7 +27,7 @@ const MIGRATIONS = [
   );
 
   CREATE TABLE channels (
-    id TEXT PRIMARY KEY,             -- 'ebay', 'facebook', 'amazon', 'walmart'
+    id TEXT PRIMARY KEY,             -- 'ebay', 'facebook', 'amazon', 'walmart', 'odoo'
     display_name TEXT NOT NULL,
     kind TEXT NOT NULL,              -- 'api' | 'manual'
     status TEXT NOT NULL DEFAULT 'not_connected', -- not_connected|connected|expired|error|manual
@@ -185,6 +185,7 @@ function seedChannels(d) {
     'Manual-assist: no official listing API for individual sellers. The app drafts and formats; you copy/paste.');
   ins.run('amazon', 'Amazon', 'api', 'not_connected', 'Adapter planned (SP-API). Not yet connected.');
   ins.run('walmart', 'Walmart Marketplace', 'api', 'not_connected', 'Adapter planned (Marketplace API). Not yet connected.');
+  ins.run('odoo', 'Odoo', 'api', 'not_connected', 'Connect your own Odoo shop/ERP with an API key (see docs/SETUP-ODOO.md).');
 }
 
 function close() {
