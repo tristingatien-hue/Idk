@@ -1,5 +1,6 @@
 // Channels screen: connect/disconnect marketplaces, health indicators,
-// eBay credential + listing setup, Facebook manual-assist notes.
+// eBay credential + listing setup, Odoo API-key connect, Facebook
+// manual-assist notes.
 import { call, h, esc, toast } from '../app.js';
 
 const PILL = {
@@ -39,6 +40,7 @@ async function drawCards(holder) {
 
     if (ch.id === 'ebay') renderEbay(ch, actions, body, () => drawCards(holder));
     if (ch.id === 'facebook') renderFacebook(body);
+    if (ch.id === 'odoo') renderOdoo(ch, actions, body, () => drawCards(holder));
   }
 }
 
@@ -139,6 +141,38 @@ async function renderEbayListingSetup(body) {
 function field(key, label, value) {
   return `<label class="field"><span class="lbl">${esc(label)}</span>
     <input data-key="${key}" value="${esc(value || '')}"></label>`;
+}
+
+function renderOdoo(ch, actions, body, redraw) {
+  if (ch.status === 'connected') {
+    const btn = h(`<button class="danger small">Disconnect</button>`);
+    btn.onclick = async () => { await call('channels.disconnect', { id: 'odoo' }); toast('Odoo', 'Disconnected. The API key was removed from this PC.'); redraw(); };
+    actions.appendChild(btn);
+    return;
+  }
+
+  // No OAuth dance here — Odoo signs in with server URL + database + login + API key in one step.
+  const btn = h(`<button class="primary small">Connect…</button>`);
+  btn.onclick = async () => {
+    const info = await call('channels.beginConnect', { id: 'odoo' });
+    body.innerHTML = '';
+    const form = h(`<div class="info-box" style="margin-top:12px">
+      ${esc(info.instructions)}
+      ${info.fields.map(f => `
+        <label class="field" style="margin-top:8px"><span class="lbl">${esc(f.label)}</span>
+        <input data-key="${f.key}" type="${f.secret ? 'password' : 'text'}"></label>`).join('')}
+      <button class="primary">Connect</button>
+    </div>`);
+    form.querySelector('button').onclick = async () => {
+      const vals = {};
+      form.querySelectorAll('input').forEach(i => vals[i.dataset.key] = i.value);
+      await call('channels.completeConnect', { id: 'odoo', params: vals });
+      toast('Odoo', '✅ Connected! Orders and order messages will sync automatically.');
+      redraw();
+    };
+    body.appendChild(form);
+  };
+  actions.appendChild(btn);
 }
 
 function renderFacebook(body) {

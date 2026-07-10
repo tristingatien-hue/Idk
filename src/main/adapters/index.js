@@ -8,9 +8,10 @@ const { EbayAdapter } = require('./ebay');
 const { FacebookManualAdapter } = require('./facebook-manual');
 const { AmazonAdapter } = require('./amazon');
 const { WalmartAdapter } = require('./walmart');
+const { OdooAdapter } = require('./odoo');
 
 const adapters = new Map();
-for (const a of [new EbayAdapter(), new FacebookManualAdapter(), new AmazonAdapter(), new WalmartAdapter()]) {
+for (const a of [new EbayAdapter(), new FacebookManualAdapter(), new AmazonAdapter(), new WalmartAdapter(), new OdooAdapter()]) {
   adapters.set(a.id, a);
 }
 

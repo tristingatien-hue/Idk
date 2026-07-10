@@ -13,9 +13,9 @@ locally: local database, local config, and (in stage 6) a local AI model.
 | 🏆 **Dashboard** | Points, rank, daily/weekly/seasonal challenges with progress bars, streaks, budget gauge, monthly target bars, running point log |
 | 💬 **Inbox** | Every channel's messages in one place, unread counts, channel filter, reply from the app (API channels send; Facebook replies are copied out) |
 | 🤖 **Assistant** | Local-AI inbox triage (summary + urgency + drafted reply per thread), approval queue (accept/edit/reject in one click), listing copy drafting, price ranges from your cost + margin, target coaching |
-| 🪚 **Products & Listings** | Enter a product once; per-channel editable templates render it for eBay / Amazon / Walmart / Facebook with real character limits and live preview; publish or export |
+| 🪚 **Products & Listings** | Enter a product once; per-channel editable templates render it for eBay / Amazon / Walmart / Facebook / Odoo with real character limits and live preview; publish or export |
 | 📦 **Orders** | One pipeline across channels: new → packed → shipped → done, ship-by warnings, manual entry for Facebook sales, material cost per order |
-| 🔌 **Channels** | Connect eBay via OAuth, health indicators, eBay listing setup helper, honest "not yet connected" stubs for Amazon/Walmart |
+| 🔌 **Channels** | Connect eBay via OAuth and your own Odoo shop via API key, health indicators, eBay listing setup helper, honest "not yet connected" stubs for Amazon/Walmart |
 | ⚙️ **Settings** | Tune every point value, target, and budget; pick your local AI backend |
 
 ## Channel reality check (read before connecting)
@@ -27,6 +27,12 @@ locally: local database, local config, and (in stage 6) a local AI model.
   hidden browsers violate Meta's ToS and get accounts banned. This app drafts
   and formats listings/replies for you to copy/paste, and manual sales still
   count toward your points and targets.
+- **Odoo** — fully wired via Odoo's official JSON-RPC external API (Odoo
+  Online or self-hosted, v14+). Connect with your server URL, database, login,
+  and an API key: follow **[docs/SETUP-ODOO.md](docs/SETUP-ODOO.md)**. Syncs
+  confirmed sales orders and their chatter messages, replies post back onto
+  the order, and publishing creates/updates products in your Odoo catalog
+  (auto-published to the website shop when eCommerce is installed).
 - **Amazon (SP-API)** and **Walmart Marketplace** — official APIs exist and the
   adapter slots are ready, but they require paid/approved seller accounts.
   They currently show as *not connected* rather than pretending to work.
