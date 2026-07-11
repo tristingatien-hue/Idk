@@ -1,0 +1,20 @@
+# Build output
+.gradle/
+build/
+out/
+
+# Run directories created by runClient / runServer / runData
+runs/
+run/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# Keep the wrapper jar
+!gradle/wrapper/gradle-wrapper.jar
