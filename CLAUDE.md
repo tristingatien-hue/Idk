@@ -1,15 +1,10 @@
 # Repo guide
 
-Two unrelated projects live in this repository:
+This repository holds the **Shop Tycoon Console** (`src/`, `scripts/`,
+`package.json`) — an Electron desktop selling console for a woodworking
+business. See `README.md`.
 
-1. **Shop Tycoon Console** (repo root: `src/`, `scripts/`, `package.json`) —
-   an Electron desktop selling console for a woodworking business. See
-   `README.md`.
-2. **NeoForge Mod Workshop** (`neoforge-workshop/`) — a production line for
-   Minecraft NeoForge mods. **If the task involves Minecraft or mods, read
-   `neoforge-workshop/CLAUDE.md` first and follow its playbook.**
-
-Keep the two worlds separate: mod work never touches the Electron app's files
-and vice versa. The root `.gitignore`'s `/data/` rule is intentionally
-root-anchored — don't broaden it back to `data/` (it would swallow Minecraft
-datagen output).
+The **NeoForge Mod Workshop** used to live here but has moved to its own
+repository: `tristingatien-hue/Claude-workspace-Minecraft-mod-making`. For any
+Minecraft/mod task, work in that repo (add it to the session if needed) and
+follow its `CLAUDE.md` playbook — don't recreate mod tooling here.

@@ -3,8 +3,6 @@ dist/
 *.log
 .DS_Store
 # Local runtime data (never commit databases or secrets)
-# Root-anchored so it doesn't swallow Minecraft datagen output
-# (neoforge-workshop/**/src/generated/resources/data/).
 /data/
 *.db
 secrets.key
